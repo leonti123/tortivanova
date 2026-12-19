@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="">
+  <meta name="theme-color" content="#ffe5e8">
+  <title>Торты и десерты на заказ в Иркутске · Анна Иванова</title>
+  <link rel="stylesheet" href="fonts.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="master.css?v=1">
+  <link rel="preload" href="img/1220-1.webp" as="image">
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bow" viewBox="0 0 116 96">
+      <path d="M56 31C40 5 14-7 11 14 8 31 1 32 9 40 20 52 41 36 53 34M61 31C78 7 100-4 101 14 102 26 116 34 104 41 94 48 73 38 62 35M53 32Q8 20 13 39M62 32Q102 20 105 40M52 32Q56 25 62 31L61 38Q55 41 52 36Z"/>
+      <path d="M54 38C33 56 52 71 20 81L32 83 36 91C52 79 42 57 56 39M60 38C75 47 60 68 94 77L85 81 86 90C56 83 74 61 58 39"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 42 38"><path d="M21 34C17 29-3 15 5 7 11 1 18 10 20 17 26-9 56 1 21 34Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12 14 19"/></symbol>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M4 8H20L21 21H3ZM8 10V6A4 4 0 0 1 16 6V10"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10C20 16 12 22 12 22S4 16 4 10A8 8 0 0 1 20 10Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <a class="brand" href="#top"><svg><use href="#bow"/></svg><span data-t="brand">Анна Иванова</span></a>
+    <nav id="nav" aria-label="Меню сайта">
+      <a href="#catalog" data-t="nav1">Каталог</a><a href="#inside" data-t="nav2">Начинки</a><a href="#about" data-t="nav3">Обо мне</a><a href="#reviews" data-t="nav4">Отзывы</a><a href="#contacts" data-t="nav5">Контакты</a>
+    </nav>
+    <button class="basket" aria-label="Мой заказ" data-order><svg><use href="#bag"/></svg><span data-t="basket">Мой заказ</span><b>0</b></button>
+    <button class="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav"><span></span></button>
+  </div></header>
+  <main>
+    <section class="hero">
+      <div class="wrap cover">
+        <div class="copy">
+          <div class="city"><svg><use href="#pin"/></svg><span data-t="city">Иркутск</span></div>
+          <h1><span data-t="h1a">Торты и</span> <br><span data-t="h1b">десерты</span><br><em data-t="h1c">на заказ</em></h1>
+          <p data-t="heroLead">Пеку праздничные торты, бенто и маленькие десерты. Подберём вкус, надпись и оформление к вашему празднику.</p>
+          <a class="primary" href="#catalog"><span data-t="heroBtn">Выбрать десерт</span> <svg><use href="#arrow"/></svg></a>
+        </div>
+        <div class="gallery" aria-label="Работы Анны">
+          <div class="print">
+            <button type="button" class="heroPhoto" aria-label="Открыть торт Фрамбини"><img id="feature" src="img/1220-1.webp" alt="" fetchpriority="high"></button>
+            <div class="caption">
+              <button aria-label="Предыдущая работа" class="prev"><svg><use href="#arrow"/></svg></button>
+              <button id="title" aria-live="polite"></button>
+              <button aria-label="Следующая работа" class="next"><svg><use href="#arrow"/></svg></button>
+            </div>
+            <svg class="ribbon" aria-hidden="true"><use href="#bow"/></svg>
+          </div>
+          <svg class="spark" viewBox="0 0 84 78" aria-hidden="true"><path d="M33 8Q34 38 8 43Q33 41 30 73Q31 43 54 40Q30 42 33 8ZM66 3Q67 20 54 22Q67 21 65 36Q68 21 80 20Q67 20 66 3Z"/></svg>
+          <svg class="love" aria-hidden="true"><use href="#heart"/></svg>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="catalog">
+      <h2 data-t="catTitle">Каталог десертов</h2>
+      <div class="filters" aria-label="Категории"></div>
+      <div class="cards"></div>
+      <button id="more" class="outline" data-t="more">Показать ещё</button>
+    </section>
+    <section id="inside">
+      <div class="wrap split">
+        <img id="slice" src="img/frambini.webp" alt="Донат-кейк Фрамбини в разрезе">
+        <div>
+          <h2><span data-t="insideA">Что внутри</span> <br><span data-t="insideB">донат-кейка?</span></h2>
+          <div id="flavors"></div>
+          <p id="taste" aria-live="polite"></p>
+          <button class="primary" id="choose"></button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap story section" id="about">
+      <div class="person"><img src="img/anna.webp" width="146" height="146" alt="Анна Иванова" data-p="anna"><div><h2 data-t="aboutTitle">Я Анна Иванова</h2><p data-t="aboutText"></p></div></div>
+      <div class="faq"><h3 data-t="faqTitle">Как заказать</h3><div id="faqList"></div></div>
+    </section>
+    <section id="reviews"><div class="wrap section">
+      <h2 data-t="revTitle">Отзывы покупателей</h2>
+      <div class="quotes"></div>
+      <a class="textLink" href="https://vk.ru/topic-221075002_50272224" data-l="reviews" target="_blank" rel="noopener" data-t="revLink">Все отзывы ВКонтакте ↗</a>
+    </div></section>
+  </main>
+  <footer id="contacts"><div class="wrap">
+    <div><h2 data-t="footTitle">Обсудим ваш праздник?</h2><p data-t="footSub">Анна Иванова · Иркутск</p><p class="tel" hidden><a href="tel:" data-c="phone"></a></p></div>
+    <a class="primary" href="https://vk.ru/tortivanova" data-l="vk" target="_blank" rel="noopener"><span data-t="footVk">Группа ВКонтакте</span> <svg><use href="#arrow"/></svg></a>
+    <a class="outline" href="" data-l="max" target="_blank" rel="noopener" hidden><span data-t="footMax">Написать в MAX</span></a>
+    <button class="outline" data-order><span data-t="footOrder">Открыть заказ</span></button>
+  </div><a class="masterLink" id="master-open" href="#master">Вход для мастера</a></footer>
+  <dialog id="product" aria-labelledby="productName">
+    <button class="close" aria-label="Закрыть">×</button>
+    <img alt="">
+    <div class="description"><h3 id="productName"></h3><p></p><button class="primary" id="add">Добавить в заказ</button></div>
+  </dialog>
+  <dialog id="order" aria-labelledby="orderTitle">
+    <div class="orderHead">
+    <button class="close" aria-label="Закрыть">×</button>
+    <h3 id="orderTitle">Мой заказ</h3></div>
+    <div id="items"></div>
+    <button id="back" class="textLink">Выбрать ещё</button>
+    <form>
+      <div class="row"><label>Дата праздника<input name="date" type="date"></label><label>Гостей<input name="guests" type="number" min="1" max="999" placeholder="Например, 8"></label></div>
+      <label>Надпись на торте<input name="message" maxlength="75" placeholder="С днём рождения, Даша!"></label>
+      <label>Пожелания<textarea name="comment" rows="2" maxlength="400" placeholder="Оформление, вкус, вес"></textarea></label>
+      <div class="row"><label>Ваше имя *<input name="name" autocomplete="given-name" maxlength="70" required></label><label>Телефон *<input type="tel" name="phone" autocomplete="tel" maxlength="24" required placeholder="+7"></label></div>
+      <input hidden name="website" tabindex="-1" autocomplete="off">
+      <p class="demo">Демо-форма. Заявка придёт разработчику Леонтию. Для заказа у Анны напишите в <a href="https://vk.ru/tortivanova" data-l="vk" target="_blank" rel="noopener">группу ВКонтакте</a>.</p>
+      <button class="primary submit">Отправить демо-заявку</button>
+    </form>
+    <div id="status" role="status"></div>
+  </dialog>
+  <script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
+  <script src="app.js?v=3"></script>
+  <script src="master.js?v=1"></script>
+</body>
+</html>

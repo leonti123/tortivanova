@@ -1,0 +1,5 @@
+@font-face{font-family:Display;src:url(fonts/cormorantgaramond-normal-latin.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Display;src:url(fonts/cormorantgaramond-normal-cyrillic.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+0400-052F,U+20BD}
+@font-face{font-family:Manrope;src:url(fonts/manrope-normal-latin.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Manrope;src:url(fonts/manrope-normal-cyrillic.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+0400-052F,U+20BD}
+@font-face{font-family:Marck;src:url(fonts/MarckScript-400-cyrillic.woff2) format("woff2");font-display:swap}
