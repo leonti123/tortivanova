@@ -1,6 +1,6 @@
 'use strict'
 // Режим мастера: Анна меняет тексты, фото, каталог, отзывы и вопросы и публикует их на сайт.
-const MASTER_URL = ''
+const MASTER_URL = 'https://script.google.com/macros/s/AKfycbyxSf9HWlPVXLOhxv6q9Ogph-LqMEzmpSZ_IEUuMUp0x4K6EMaPt7vDiWkEvwz_Hoerww/exec'
 
 ;(() => {
   const key = 'tortivanova-master-v1' + (MASTER_URL ? '' : '-demo')
