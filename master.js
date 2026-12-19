@@ -298,26 +298,62 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbyxSf9HWlPVXLOhxv6q9
     sheet.inert = bar.inert = value
     if (sheet.hidden) lockPage(value)
   }
+  function imageFrom(blob) {
+    return new Promise((resolve,reject)=>{
+      const img = new Image(), src = URL.createObjectURL(blob)
+      img.onload = ()=>{URL.revokeObjectURL(src);resolve(img)}
+      img.onerror = ()=>{URL.revokeObjectURL(src);reject(Error('decode'))}
+      img.src = src
+    })
+  }
+  async function decodePhoto(blob) {
+    try { if (window.createImageBitmap) return await createImageBitmap(blob,{imageOrientation:'from-image'}) } catch {}
+    return imageFrom(blob)
+  }
+  function isHeic(file,head) {
+    const brand = String.fromCharCode(...head.slice(4,12))
+    return /hei[cfx]/i.test(file.type) || /\.(heic|heif)$/i.test(file.name) || /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(brand)
+  }
+  let heicLib
+  function loadHeic() {
+    if (window.heic2any) return Promise.resolve(window.heic2any)
+    return heicLib ||= new Promise((resolve,reject)=>{
+      const s = document.createElement('script')
+      s.src = 'vendor/heic2any.min.js'
+      s.onload = ()=>resolve(window.heic2any)
+      s.onerror = ()=>{heicLib = null;reject(Error('heic-lib'))}
+      document.head.append(s)
+    })
+  }
   async function compress(file) {
-    const source = new Image()
-    const src = URL.createObjectURL(file)
-    try {
-      source.src = src
-      await source.decode()
-      const ratio = Math.min(1,1600/Math.max(source.naturalWidth,source.naturalHeight))
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.max(1,Math.round(source.naturalWidth*ratio))
-      canvas.height = Math.max(1,Math.round(source.naturalHeight*ratio))
-      const ctx = canvas.getContext('2d')
-      ctx.fillStyle = '#fff'
-      ctx.fillRect(0,0,canvas.width,canvas.height)
-      ctx.drawImage(source,0,0,canvas.width,canvas.height)
-      for (const q of [.86,.76,.62]) {
-        const b64 = canvas.toDataURL('image/jpeg',q).split(',')[1]
-        if (b64 && b64.length<=3000000) return b64
-      }
-      throw Error()
-    } finally { URL.revokeObjectURL(src) }
+    let buf
+    try { buf = await file.arrayBuffer() } catch { throw Error('read') }
+    const blob = new Blob([buf],{type:file.type||'application/octet-stream'})
+    let source
+    try { source = await decodePhoto(blob) }
+    catch {
+      if (!isHeic(file,new Uint8Array(buf,0,Math.min(12,buf.byteLength)))) throw Error('decode')
+      message('Переводим фото HEIC в JPG…',true)
+      const heic2any = await loadHeic()
+      let jpg = await heic2any({blob,toType:'image/jpeg',quality:.9})
+      if (Array.isArray(jpg)) jpg = jpg[0]
+      source = await decodePhoto(jpg)
+    }
+    const w = source.naturalWidth||source.width, h = source.naturalHeight||source.height
+    const ratio = Math.min(1,1600/Math.max(w,h))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1,Math.round(w*ratio))
+    canvas.height = Math.max(1,Math.round(h*ratio))
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    ctx.drawImage(source,0,0,canvas.width,canvas.height)
+    source.close?.()
+    for (const q of [.86,.76,.62]) {
+      const b64 = canvas.toDataURL('image/jpeg',q).split(',')[1]
+      if (b64 && b64.length<=3000000) return b64
+    }
+    throw Error('size')
   }
   function pickFiles(multiple,fn) {
     const input = el('input')
@@ -328,7 +364,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbyxSf9HWlPVXLOhxv6q9
       if (!input.files.length || busy) return
       setBusy(true)
       message('Готовим фото…',true)
-      let ok = 0
+      let ok = 0, why = ''
       try {
         for (const file of [...input.files].slice(0,20)) {
           try {
@@ -336,11 +372,14 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbyxSf9HWlPVXLOhxv6q9
             files[path] = await compress(file)
             fn(path)
             ok++
-          } catch {}
+          } catch (e) { why = e?.message||'' }
         }
         changed(true)
         renderSite()
-        message(ok ? (ok>1 ? 'Добавлено фото: '+ok : 'Фото готово') : 'Не удалось открыть фото. Попробуйте JPG или PNG.')
+        const fail = why==='read' ? 'Телефон не отдал фото. Если оно в облаке, сначала скачайте его на телефон или сделайте скриншот и добавьте его'
+          : why==='heic-lib' ? 'Не загрузился переводчик фото HEIC. Проверьте интернет и попробуйте ещё раз'
+          : 'Не удалось открыть фото. Попробуйте другое фото или скриншот этого фото'
+        message(ok ? (ok>1 ? 'Добавлено фото: '+ok : 'Фото готово') : fail)
       } finally { setBusy(false) }
     }
     input.click()
