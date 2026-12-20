@@ -17,6 +17,22 @@
   <link rel="stylesheet" href="style.css?v=4">
   <link rel="stylesheet" href="master.css?v=1">
   <link rel="preload" href="img/1220-1.webp" as="image">
+  <script>
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+  for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115224047', 'ym');
+  ym(115224047, 'init', {ssr:true, webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  // Goals: lead = form sent, contact = click on a phone, messenger or VK group link
+  window.goal = function(n, p){ try { ym(115224047, 'reachGoal', n, p); } catch (e) {} };
+  document.addEventListener("click", function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href'), via =
+      /^tel:/.test(h) ? 'phone' : /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /max\.ru/.test(h) ? 'max' :
+      /t\.me/.test(h) ? 'telegram' : /vk\.me|vk\.(ru|com)\/im/.test(h) ? 'vk-msg' : /vk\.(ru|com)\//.test(h) ? 'vk' : '';
+    if (via) goal("contact", {via: via});
+  });
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115224047" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -117,7 +133,7 @@
     <div id="status" role="status"></div>
   </dialog>
   <script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
-  <script src="app.js?v=3l"></script>
+  <script src="app.js?v=4m"></script>
   <script src="master.js?v=3"></script>
 </body>
 </html>

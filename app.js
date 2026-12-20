@@ -323,6 +323,7 @@ form.onsubmit = async event => {
     cart.clear();
     form.reset();
     success = true;
+    if (window.goal) goal('lead');
   } catch {
     statusText.textContent = 'Не удалось подтвердить отправку. Попробуйте ещё раз или напишите в группу Анны.';
   } finally {
