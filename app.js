@@ -307,7 +307,7 @@ form.onsubmit = async event => {
     fields.comment.setCustomValidity('Опишите, какой десерт вам нужен, или выберите его в каталоге.');
   }
   if (!form.reportValidity()) return;
-  const details = ['Сайт tortivanova'];
+  const details = ['Сайт tortivanova38.ru'];
   for (const [item,quantity] of cart) details.push(nameOf(item) + ' × ' + quantity + (num(item.price) ? ' (' + formatPrice(quantity*num(item.price)) + ')' : ''));
   if (!cart.size) details.push('Индивидуальный заказ');
   if (fields.date.value) details.push('Дата ' + fields.date.value.split('-').reverse().join('.'));

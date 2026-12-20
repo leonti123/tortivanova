@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tortivanova38.ru/sitemap.xml

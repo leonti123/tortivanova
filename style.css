@@ -221,3 +221,4 @@ textarea{resize:vertical}
 .hasOrder header{box-shadow:0 1px var(--line)}
 .hasOrder :is(section,footer){scroll-margin-top:94px}
 @media(max-width:840px){.hasOrder :is(section,footer){scroll-margin-top:74px}}
+.privLink{position:absolute;right:6%;bottom:34px;font-size:13px;opacity:.55}.privLink:hover{opacity:1;text-decoration:underline}
