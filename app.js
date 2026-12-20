@@ -1,6 +1,6 @@
 'use strict'
 // Все данные сайта лежат в data.js. Режим мастера меняет site и вызывает renderSite().
-const LEAD_URL = 'https://script.google.com/macros/s/AKfycby3_mdaCfx-Kv0MWD1RiwXnmTO47GtAS9zrH0WZsPcyeEGYHIRrXQjAU_EtMCfIypOW/exec';
+const LEAD_URL = 'https://script.google.com/macros/s/AKfycbzN-_eIxAnT0NVpldXKNsfnBlh7oI1QBnIiXasaO7uNjmNkCj4f-V1-0b9DfNPoqSh_sQ/exec';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const original = window.SITE_DATA;
 let site = structuredClone(original);
