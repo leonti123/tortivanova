@@ -227,16 +227,16 @@ document.addEventListener('click', e => {
 /* Расчёт на странице и отдельный снимок, который посетитель добавил в заказ. */
 let orderEstimate = null;
 const adults = $('#adults'), kids = $('#kids');
-function cakeSize(kg) {
-  if (!kg) return 'Добавьте хотя бы одного гостя';
-  if (kg <= 0.5) return 'Бенто, около 10 см в диаметре';
+function cakeFormat(kg) {
+  if (!kg) return {type:'Добавьте хотя бы одного гостя'};
+  if (kg <= 0.5) return {type:'Бенто', diameter:'10'};
   if (kg <= 4.5) {
     const diameter = Math.round(Math.sqrt(kg) * 6.25) * 2;
-    return 'Один ярус, ' + (kg === 2 ? '16–18' : 'около ' + diameter) + ' см в диаметре';
+    return {type:'Один ярус', diameter:kg === 2 ? '16–18' : diameter};
   }
-  if (kg <= 8) return 'Высокий торт или два яруса';
-  if (kg <= 14) return 'Два яруса';
-  return 'Можно разделить на несколько тортов';
+  if (kg <= 8) return {type:'Высокий торт или два яруса'};
+  if (kg <= 14) return {type:'Два яруса'};
+  return {type:'Можно разделить на несколько тортов'};
 }
 function estimateCake() {
   const a = Number(adults.value), k = Number(kids.value);
@@ -245,49 +245,61 @@ function estimateCake() {
   const grams = Math.round((a * adultPortion + k * childPortion) * (wedding ? 1.15 : 1) * (summer ? 0.9 : 1));
   const kg = Math.ceil(grams / 500) / 2;
   const weight = kg.toLocaleString('ru-RU') + ' кг';
-  const size = cakeSize(kg);
+  const {type, diameter} = cakeFormat(kg);
+  const size = diameter ? type + ', ' + (kg === 2 ? '' : 'около ') + diameter + ' см в диаметре' : type;
   const options = [sweets && 'другие десерты', wedding && 'свадьба, запас на разрез', summer && 'летом'].filter(Boolean);
   const summary = [
     'Торт ≈ ' + weight + ' · ' + size,
     'Гостей — ' + (a+k) + ' (взрослых — ' + a + ', детей — ' + k + ')',
     options.join(' · ')
   ].filter(Boolean).join('\n');
-  return {a, k, grams, kg, weight, size, summary, adultPortion, childPortion};
+  return {a, k, grams, kg, weight, type, diameter, summary, adultPortion, childPortion};
 }
 
-function drawTable({a,k,kg,weight}) {
+function drawTable({a,k,kg}) {
   const cake = $('.partyCake');
   cake.hidden = !kg;
   cake.style.width = Math.min(54, 27 + Math.sqrt(kg)*9) + '%';
-  cake.querySelector('span').textContent = weight;
   const plates = $('#plates');
-  plates.replaceChildren();
   // Для больших компаний показываем группы мест, чтобы тарелки не сливались.
   const n = Math.min(a+k, 36);
   const large = Math.round(n * a / (a+k || 1));
+  while (plates.childElementCount > n) plates.lastElementChild.remove();
   for (let i=0; i<n; i++) {
     const angle = 2 * Math.PI * i / n;
-    const plate = document.createElement('i');
-    if (i >= large) plate.className = 'childPlate';
+    const plate = plates.children[i] || document.createElement('i');
+    plate.classList.toggle('childPlate', i >= large);
     plate.style.left = 50 + 39 * Math.sin(angle) + '%';
     plate.style.top = 50 - 39 * Math.cos(angle) + '%';
     plate.style.width = Math.min(14, 215/n) * (i < large ? 1 : .75) + '%';
-    plates.append(plate);
+    if (!plate.parentNode) plates.append(plate);
   }
 }
 function updateCalc() {
   const result = estimateCake();
-  const {a,k,kg,weight,grams,size,adultPortion,childPortion} = result;
+  const {a,k,kg,weight,grams,type,diameter,adultPortion,childPortion} = result;
   for (const field of [adults,kids]) {
     field.previousElementSibling.disabled = !Number(field.value);
     field.nextElementSibling.disabled = a+k >= 999;
   }
-  $('#portions').textContent = 'На взрослого — ' + adultPortion + ' г, на ребёнка — ' + childPortion + ' г.';
-  $('#partyCount').textContent = 'Гостей — ' + (a+k);
-  $('#cakeWeight').textContent = kg ? '≈ ' + weight : '';
-  $('#cakeSize').textContent = size;
+  $('#adultPortion').textContent = 'по ' + adultPortion + ' г';
+  $('#childPortion').textContent = 'по ' + childPortion + ' г';
+  const guests = a + k;
+  const ending = guests % 10 === 1 && guests % 100 !== 11 ? 'гостя' : 'гостей';
+  $('#partyCount').textContent = guests ? 'На ' + guests + ' ' + ending : 'Сколько гостей?';
+  $('.weightLine').hidden = !kg;
+  $('.weightLine').classList.toggle('longWeight', weight.length > 6);
+  $('.weightLine').classList.toggle('wideWeight', weight.length > 7);
+  $('#cakeWeight span').textContent = weight;
+  $('.weightLine').classList.toggle('shortWeight', weight.length === 4);
+  $('#cakeSize').textContent = type;
+  if (diameter) {
+    const line = document.createElement('span');
+    line.textContent = 'Диаметр ' + (kg === 2 ? '' : '≈ ') + diameter + ' см';
+    $('#cakeSize').append(line);
+  }
   const reserve = kg * 1000 - grams;
-  $('#cakeNote').textContent = kg ? 'На порции ' + grams.toLocaleString('ru-RU') + ' г' + (reserve ? ', ещё ' + reserve + '\u00a0г в запасе.' : '.') : '';
+  $('#cakeNote').textContent = kg ? 'На порции ' + grams.toLocaleString('ru-RU') + '\u00a0г' + (reserve ? ' + ' + reserve + '\u00a0г в запасе' : '') : '';
   $('#orderCake').disabled = !kg;
   $('#orderCake').textContent = kg ? (orderEstimate ? 'Обновить расчёт · ' : 'Заказать торт на ') + weight : 'Заказать торт';
   drawTable(result);

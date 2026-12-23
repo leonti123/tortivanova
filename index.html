@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#ffe5e8">
   <title>Торты и десерты на заказ в Иркутске · Анна Иванова</title>
   <link rel="stylesheet" href="fonts.css?v=2">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="stylesheet" href="master.css?v=1">
   <link rel="preload" href="img/1220-1.webp" as="image">
   <script>
@@ -87,10 +87,9 @@
       <div class="wrap section calcLayout">
         <div class="calcControls">
           <h2 id="calcTitle" tabindex="-1" data-t="calcTitle">Сколько торта нужно на праздник?</h2>
-          <p id="portions"></p>
           <div class="party">
             <div>
-              <label for="adults">Взрослые</label>
+              <label for="adults">Взрослые <span id="adultPortion"></span></label>
               <div class="counter">
                 <button aria-label="Убрать взрослого">−</button>
                 <input id="adults" type="number" inputmode="numeric" min="0" max="999" value="8">
@@ -98,7 +97,7 @@
               </div>
             </div>
             <div>
-              <label for="kids">Дети</label>
+              <label for="kids">Дети <span id="childPortion"></span></label>
               <div class="counter">
                 <button aria-label="Убрать ребёнка">−</button>
                 <input id="kids" type="number" inputmode="numeric" min="0" max="999" value="4">
@@ -114,12 +113,19 @@
         </div>
         <div class="partyTable" aria-hidden="true">
           <div id="plates"></div>
-          <div class="partyCake"><svg><use href="#bow"/></svg><span></span></div>
+          <div class="partyCake"><svg><use href="#bow"/></svg></div>
         </div>
         <div class="estimate" aria-live="polite" aria-atomic="true">
-          <p id="partyCount"></p>
-          <strong id="cakeWeight"></strong>
-          <p id="cakeSize"></p>
+          <div class="cakeResult">
+            <p id="partyCount"></p>
+            <div class="weightLine">
+              <strong id="cakeWeight"><small>≈</small> <span></span></strong>
+              <svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 14Q80 -3 196 6Q118 4 55 15"/>
+              </svg>
+            </div>
+            <p id="cakeSize"></p>
+          </div>
           <p id="cakeNote"></p>
         </div>
         <button id="orderCake" class="primary">Заказать торт</button>
@@ -180,7 +186,7 @@
     <div id="status" role="status"></div>
   </dialog>
   <script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
   <script src="master.js?v=3"></script>
 </body>
 </html>
