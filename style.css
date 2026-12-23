@@ -222,3 +222,84 @@ textarea{resize:vertical}
 .hasOrder :is(section,footer){scroll-margin-top:94px}
 @media(max-width:840px){.hasOrder :is(section,footer){scroll-margin-top:74px}}
 .privLink{position:absolute;right:6%;bottom:34px;font-size:13px;opacity:.55}.privLink:hover{opacity:1;text-decoration:underline}
+
+/* Сколько торта нужно */
+#calc{background:linear-gradient(112deg,#ffeaeb,#ffdae0)}
+.calcLayout{display:grid;grid-template-columns:1.13fr 1fr .74fr;grid-template-rows:1fr auto auto 1fr;gap:0 3%;align-items:center}
+.calcControls{grid-row:1/-1}
+#calcTitle{font-size:clamp(44px,4.35vw,64px);text-wrap:balance}
+#portions{margin-top:16px}
+.party{display:flex;gap:24px;margin:22px 0 16px}
+.party label{display:block;margin:0 0 5px;text-align:center}
+.party .counter{gap:0;background:#fff9;border-radius:30px;padding:4px}
+.party button{width:42px;height:42px;border:0;background:var(--paper);color:var(--cherry);font-size:24px}
+.party button:enabled:hover{background:var(--cherry);color:white}
+.party input[type=number]{appearance:textfield;background:none;border:0;text-align:center;padding:0;width:52px;margin:0;font-weight:700;font-size:18px}
+.party input::-webkit-inner-spin-button,.party input::-webkit-outer-spin-button{appearance:none;margin:0}
+.factors label{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:550;cursor:pointer;width:fit-content}
+.factors input[type=checkbox]{appearance:none;flex:none;width:42px;height:24px;padding:3px;margin:0;border:0;border-radius:18px;background:#ae8b92;cursor:pointer}
+.factors input:before{content:'';display:block;width:18px;height:18px;background:white;border-radius:50%;box-shadow:0 1px 3px #50253733}
+.factors input:checked{background:var(--cherry)}
+.factors input:checked:before{transform:translateX(18px)}
+.partyTable{grid-column:2;grid-row:1/-1;position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;container-type:inline-size;background:repeating-linear-gradient(45deg,#fffbf666 0 2%,transparent 2% 4%),repeating-linear-gradient(-45deg,#fffbf666 0 2%,transparent 2% 4%),#efb1bc;box-shadow:0 13px 22px #85294226,0 3px 4px #85294229,inset 0 0 0 5px #fff9f3}
+.partyTable:before{content:'';position:absolute;inset:2.5%;border:1px dashed #aa53677a;border-radius:50%}
+.partyTable i,.partyCake{position:absolute;aspect-ratio:1;border-radius:50%;box-shadow:0 1cqw 1.8cqw #74243938,0 .3cqw .5cqw #74243926}
+.partyTable i{transform:translate(-50%,-50%);background:radial-gradient(circle,#fffaf5 41%,#eadcd3 49%,#fff 54% 60%,#dfbda5 62%,#fff 65%)}
+.partyTable .childPlate:after{content:'';position:absolute;inset:37%;background:var(--cherry);clip-path:polygon(50% 95%,2% 41%,2% 20%,22% 4%,37% 4%,50% 17%,63% 4%,78% 4%,98% 20%,98% 41%)}
+.partyCake{display:grid;place-items:center;align-content:center;color:var(--cherry);background:radial-gradient(circle,#fffaf4 58%,#ffd1db 60%,#fdacbe 66%,#fff8f1 69%);box-shadow:0 2cqw #e3a8b6,0 3cqw 4cqw #74243947}
+.partyCake:after{content:'';position:absolute;inset:2%;border:1.8cqw dotted #fff8f1;border-radius:50%}
+.partyCake svg{height:11cqw;width:15cqw;stroke-width:4}
+.partyCake span{font:normal 6cqw/1.1 var(--script)}
+.estimate{grid-column:3;grid-row:2}
+#partyCount{font:normal clamp(25px,2.2vw,34px)/1.2 var(--script);color:var(--cherry)}
+#cakeWeight{display:block;font:600 clamp(48px,4.5vw,68px)/1 Display,serif;letter-spacing:-.05em;margin:7px 0 12px}
+#cakeSize{font-size:18px;line-height:1.4;font-weight:650;text-wrap:pretty}
+#cakeNote{font-size:14px;margin-top:12px}
+#orderCake{grid-column:3;grid-row:3;justify-self:start;margin-top:22px;padding-inline:22px}
+#orderCalc{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px}
+#orderCalc button{min-height:44px}
+#calcSummary{white-space:pre-line;margin-top:12px;font-size:15px;background:var(--rose);border-radius:12px;padding:12px 16px;width:100%}
+#orderCalc+#back{padding:7px 0}
+#orderCalc:has(#calcSummary[hidden]){display:inline-flex;margin-right:18px}
+#calcTitle:focus{outline:none}
+#order .row:has([hidden]){grid-template-columns:1fr}
+#order.received #orderCalc{display:none}
+@media(min-width:1021px) and (max-width:1220px){
+  nav{font-size:14px;gap:1.35vw}
+  .brand{font-size:30px;gap:5px}
+  .basket{padding-inline:10px}
+}
+@media(min-width:841px) and (max-width:980px){
+  .basket span{display:none}
+  .basket{padding-inline:10px}
+  nav{gap:10px}
+}
+@media(max-width:1100px){
+  .calcLayout{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:18px 4%}
+  .partyTable{grid-row:1;width:min(78%,290px);justify-self:center}
+  .estimate{grid-column:2;text-align:center}
+  #cakeWeight{font-size:44px}
+  #cakeNote{margin-top:6px}
+  #orderCake{grid-column:2;justify-self:center;margin:0}
+}
+@media(max-width:760px){
+  .calcLayout{grid-template-columns:45% 51%;max-width:480px;padding-block:36px}
+  .calcControls{grid-column:1/-1;grid-row:1}
+  #calcTitle{text-align:center;font-size:clamp(34px,10.5vw,48px)}
+  #portions{text-align:center;font-size:14px;margin-top:12px}
+  .party{justify-content:center;gap:5%;margin:12px 0}
+  .party .counter{padding:2px}
+  .party input[type=number]{width:46px}
+  .factors{width:fit-content;margin:auto}
+  .factors label{font-size:14px;gap:10px}
+  .partyTable{grid-row:2;grid-column:1;width:100%;box-shadow:0 5px 10px #85294226,inset 0 0 0 2px #fff9f3}
+  .partyCake span{display:none}
+  .partyCake svg{height:20cqw;width:24cqw}
+  .estimate{text-align:left}
+  #partyCount{font-size:23px}
+  #cakeWeight{font-size:clamp(32px,9vw,44px);margin:2px 0 6px}
+  #cakeSize{font-size:15px}
+  #cakeNote{font-size:13px;line-height:1.4}
+  #orderCake{grid-column:1/-1;width:100%}
+}
+@media(max-width:350px){.brand{font-size:23px}.bar{gap:4px}.basket{padding-inline:3px}}

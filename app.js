@@ -224,6 +224,112 @@ document.addEventListener('click', e => {
   editor.edit(k, id);
 });
 
+/* Расчёт на странице и отдельный снимок, который посетитель добавил в заказ. */
+let orderEstimate = null;
+const adults = $('#adults'), kids = $('#kids');
+function cakeSize(kg) {
+  if (!kg) return 'Добавьте хотя бы одного гостя';
+  if (kg <= 0.5) return 'Бенто, около 10 см в диаметре';
+  if (kg <= 4.5) {
+    const diameter = Math.round(Math.sqrt(kg) * 6.25) * 2;
+    return 'Один ярус, ' + (kg === 2 ? '16–18' : 'около ' + diameter) + ' см в диаметре';
+  }
+  if (kg <= 8) return 'Высокий торт или два яруса';
+  if (kg <= 14) return 'Два яруса';
+  return 'Можно разделить на несколько тортов';
+}
+function estimateCake() {
+  const a = Number(adults.value), k = Number(kids.value);
+  const sweets = $('#sweets').checked, wedding = $('#wedding').checked, summer = $('#summer').checked;
+  const adultPortion = sweets ? 150 : 180, childPortion = sweets ? 90 : 115;
+  const grams = Math.round((a * adultPortion + k * childPortion) * (wedding ? 1.15 : 1) * (summer ? 0.9 : 1));
+  const kg = Math.ceil(grams / 500) / 2;
+  const weight = kg.toLocaleString('ru-RU') + ' кг';
+  const size = cakeSize(kg);
+  const options = [sweets && 'другие десерты', wedding && 'свадьба, запас на разрез', summer && 'летом'].filter(Boolean);
+  const summary = [
+    'Торт ≈ ' + weight + ' · ' + size,
+    'Гостей — ' + (a+k) + ' (взрослых — ' + a + ', детей — ' + k + ')',
+    options.join(' · ')
+  ].filter(Boolean).join('\n');
+  return {a, k, grams, kg, weight, size, summary, adultPortion, childPortion};
+}
+
+function drawTable({a,k,kg,weight}) {
+  const cake = $('.partyCake');
+  cake.hidden = !kg;
+  cake.style.width = Math.min(54, 27 + Math.sqrt(kg)*9) + '%';
+  cake.querySelector('span').textContent = weight;
+  const plates = $('#plates');
+  plates.replaceChildren();
+  // Для больших компаний показываем группы мест, чтобы тарелки не сливались.
+  const n = Math.min(a+k, 36);
+  const large = Math.round(n * a / (a+k || 1));
+  for (let i=0; i<n; i++) {
+    const angle = 2 * Math.PI * i / n;
+    const plate = document.createElement('i');
+    if (i >= large) plate.className = 'childPlate';
+    plate.style.left = 50 + 39 * Math.sin(angle) + '%';
+    plate.style.top = 50 - 39 * Math.cos(angle) + '%';
+    plate.style.width = Math.min(14, 215/n) * (i < large ? 1 : .75) + '%';
+    plates.append(plate);
+  }
+}
+function updateCalc() {
+  const result = estimateCake();
+  const {a,k,kg,weight,grams,size,adultPortion,childPortion} = result;
+  for (const field of [adults,kids]) {
+    field.previousElementSibling.disabled = !Number(field.value);
+    field.nextElementSibling.disabled = a+k >= 999;
+  }
+  $('#portions').textContent = 'На взрослого — ' + adultPortion + ' г, на ребёнка — ' + childPortion + ' г.';
+  $('#partyCount').textContent = 'Гостей — ' + (a+k);
+  $('#cakeWeight').textContent = kg ? '≈ ' + weight : '';
+  $('#cakeSize').textContent = size;
+  const reserve = kg * 1000 - grams;
+  $('#cakeNote').textContent = kg ? 'На порции ' + grams.toLocaleString('ru-RU') + ' г' + (reserve ? ', ещё ' + reserve + '\u00a0г в запасе.' : '.') : '';
+  $('#orderCake').disabled = !kg;
+  $('#orderCake').textContent = kg ? (orderEstimate ? 'Обновить расчёт · ' : 'Заказать торт на ') + weight : 'Заказать торт';
+  drawTable(result);
+}
+for (const field of [adults,kids]) {
+  const other = field === adults ? kids : adults;
+  const setCount = n => {
+    field.value = Math.max(0, Math.min(999 - Number(other.value), Math.floor(n)));
+    updateCalc();
+  };
+  field.previousElementSibling.onclick = () => setCount(Number(field.value) - 1);
+  field.nextElementSibling.onclick = () => setCount(Number(field.value) + 1);
+  field.oninput = () => field.value === '' ? updateCalc() : setCount(Number(field.value));
+  field.onblur = () => setCount(Number(field.value));
+}
+for (const field of $$('.factors input')) field.onchange = updateCalc;
+$('#orderCake').onclick = () => {
+  if (editor || submit.disabled) return;
+  orderEstimate = estimateCake();
+  updateCalc();
+  form.elements.comment.setCustomValidity('');
+  renderOrder();
+  showOrder();
+};
+$('#editCalc').onclick = () => {
+  const guests = form.elements.guests;
+  if (!orderEstimate && guests.value && guests.validity.valid) {
+    adults.value = guests.value;
+    kids.value = 0;
+    updateCalc();
+  }
+  order.close();
+  $('#calc').scrollIntoView();
+  $('#calcTitle').focus({preventScroll:true});
+};
+$('#removeCalc').onclick = () => {
+  orderEstimate = null;
+  updateCalc();
+  renderOrder();
+};
+updateCalc();
+
 /* заказ */
 function changeQuantity(item, delta) {
   const quantity = (cart.get(item) || 0) + delta;
@@ -238,7 +344,12 @@ function renderOrder() {
   const items = $('#items');
   items.replaceChildren();
   let total = 0;
-  let count = 0;
+  const hasCake = [...cart.keys()].some(item => item.cat === 'tort' || item.cat === 'bento');
+  let count = orderEstimate && !hasCake ? 1 : 0;
+  $('#calcSummary').textContent = orderEstimate?.summary || '';
+  $('#calcSummary').hidden = $('#removeCalc').hidden = !orderEstimate;
+  $('#editCalc').textContent = orderEstimate ? 'Изменить расчёт' : 'Рассчитать вес торта';
+  form.elements.guests.parentElement.hidden = !!orderEstimate;
   for (const [item,quantity] of cart) {
     const price = num(item.price);
     count += quantity;
@@ -262,15 +373,16 @@ function renderOrder() {
     subtotal.textContent = 'Итого по ценам каталога — ' + formatPrice(total);
     items.append(subtotal);
   }
-  if ([...cart.keys()].some(item => !num(item.price))) items.append(site.texts.priceNote);
+  if (orderEstimate || [...cart.keys()].some(item => !num(item.price))) items.append(site.texts.priceNote);
   if (!count) items.append('Выберите десерт в каталоге или опишите свой заказ ниже.');
   for (const badge of $$('[data-order] b')) badge.textContent = count;
   document.body.classList.toggle('hasOrder', count > 0);
   $('#back').textContent = count ? 'Выбрать ещё' : 'Перейти в каталог';
+  form.elements.guests.disabled = !!orderEstimate;
   const inscription = form.elements.message;
-  inscription.disabled = count > 0 && ![...cart.keys()].some(item => catOf(item)?.inscr);
+  inscription.disabled = !orderEstimate && count > 0 && ![...cart.keys()].some(item => catOf(item)?.inscr);
   inscription.parentElement.hidden = inscription.disabled;
-  if (inscription.disabled || !count) inscription.value = '';
+  if (inscription.disabled) inscription.value = '';
 }
 function showOrder() {
   if (editor) return;
@@ -303,15 +415,16 @@ form.onsubmit = async event => {
   const phone = fields.phone.value.trim();
   if (!/\p{L}.*\p{L}/u.test(name)) fields.name.setCustomValidity('Введите имя, минимум две буквы.');
   if (!/^[+\d\s()\-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g,''))) fields.phone.setCustomValidity('Введите номер из 10–15 цифр.');
-  if (!cart.size && !singleLine(fields.comment.value) && !singleLine(fields.message.value)) {
+  if (!cart.size && !orderEstimate && !singleLine(fields.comment.value) && !singleLine(fields.message.value)) {
     fields.comment.setCustomValidity('Опишите, какой десерт вам нужен, или выберите его в каталоге.');
   }
   if (!form.reportValidity()) return;
   const details = ['Сайт tortivanova38.ru'];
+  if (orderEstimate) details.push(orderEstimate.summary.replaceAll('\n', ', '));
   for (const [item,quantity] of cart) details.push(nameOf(item) + ' × ' + quantity + (num(item.price) ? ' (' + formatPrice(quantity*num(item.price)) + ')' : ''));
-  if (!cart.size) details.push('Индивидуальный заказ');
+  if (!cart.size && !orderEstimate) details.push('Индивидуальный заказ');
   if (fields.date.value) details.push('Дата ' + fields.date.value.split('-').reverse().join('.'));
-  if (fields.guests.value) details.push('Гостей ' + fields.guests.value);
+  if (!orderEstimate && fields.guests.value) details.push('Гостей ' + fields.guests.value);
   if (!fields.message.disabled && singleLine(fields.message.value)) details.push('Надпись «' + singleLine(fields.message.value) + '»');
   const payload = {site:location.hostname,name,phone,details:details.join(', '),comment:singleLine(fields.comment.value),website:fields.website.value};
   setSending(true);
@@ -321,6 +434,8 @@ form.onsubmit = async event => {
     const response = await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
     if (!response.ok || !(await response.json()).ok) throw Error('delivery');
     cart.clear();
+    orderEstimate = null;
+    updateCalc();
     form.reset();
     success = true;
     if (window.goal) goal('lead');
