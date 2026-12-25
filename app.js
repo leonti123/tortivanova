@@ -409,6 +409,94 @@ $('#back').onclick = () => {
 };
 for (const button of $$('[data-order]')) button.onclick = showOrder;
 
+/* Фото-референсы: сжимаем в браузере и отправляем вместе с заявкой */
+const MAX_REFS = 3;
+const REF_HINT = $('#refHint').textContent;
+let refs = [], refsReady = Promise.resolve();
+const loadImage = blob => new Promise((resolve,reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => reject(Error('decode'));
+  img.src = URL.createObjectURL(blob);
+});
+let heicReady;
+const loadHeic = () => heicReady ||= new Promise((resolve,reject) => {
+  if (window.heic2any) return resolve();
+  const script = document.createElement('script');
+  script.src = 'vendor/heic2any.min.js';
+  script.onload = resolve;
+  script.onerror = () => { heicReady = null; reject(Error('heic')); };
+  document.head.append(script);
+});
+async function refToJpeg(file) {
+  let img;
+  try { img = await loadImage(file); }
+  catch (error) {
+    // Фото с iPhone (HEIC) открывает только Safari, остальным переводим в JPG
+    const head = String.fromCharCode(...new Uint8Array(await file.slice(4,12).arrayBuffer()));
+    if (!/^ftyp(hei|hev|mif1|msf1)/.test(head)) throw error;
+    await loadHeic();
+    img = await loadImage([].concat(await heic2any({blob:file,toType:'image/jpeg',quality:.9}))[0]);
+  }
+  const ratio = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  URL.revokeObjectURL(img.src);
+  for (const quality of [.85,.7,.5]) {
+    const url = canvas.toDataURL('image/jpeg', quality);
+    if (url.startsWith('data:image/jpeg') && url.length < 1900000) return url;
+  }
+  throw Error('size');
+}
+function renderRefs() {
+  $('#refList').replaceChildren(...refs.map((url,i) => {
+    const box = document.createElement('div');
+    box.innerHTML = '<img alt=""><button type="button">×</button>';
+    box.querySelector('img').src = url;
+    box.querySelector('img').alt = 'Референс ' + (i+1);
+    const remove = box.querySelector('button');
+    remove.setAttribute('aria-label','Убрать референс ' + (i+1));
+    remove.onclick = () => {
+      refs = refs.filter(ref => ref !== url);
+      $('#refHint').textContent = REF_HINT;
+      renderRefs();
+      $('.refAdd').focus();
+    };
+    return box;
+  }));
+  $('.refAdd').hidden = refs.length >= MAX_REFS;
+  $('.refAdd span').textContent = refs.length ? 'Добавить ещё фото' : 'Добавить референс';
+}
+async function addRefs(files) {
+  const hint = $('#refHint');
+  const extra = files.length > MAX_REFS - refs.length;
+  let failed = 0;
+  hint.textContent = 'Готовим фото…';
+  for (const file of files.slice(0, MAX_REFS - refs.length)) {
+    try {
+      const url = await refToJpeg(file);
+      if (!refs.includes(url)) refs.push(url);
+    } catch { failed++; }
+  }
+  renderRefs();
+  hint.textContent = failed ? 'Не удалось открыть фото. Попробуйте другое или сделайте его скриншот'
+    : extra ? 'Можно приложить до 3 фото, остальные не добавили' : REF_HINT;
+}
+$('.refAdd').onclick = () => $('#refFile').click();
+$('#refFile').onchange = event => {
+  const files = [...event.target.files];
+  event.target.value = '';
+  if (!files.length) return;
+  form.elements.comment.setCustomValidity('');
+  statusText.textContent = '';
+  refsReady = refsReady.then(() => addRefs(files));
+};
+
 const singleLine = value => value.trim().replace(/\s+/g,' ');
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
@@ -422,12 +510,15 @@ function setSending(sending) {
 form.onsubmit = async event => {
   event.preventDefault();
   if (submit.disabled) return;
+  submit.disabled = true;
+  await refsReady;
+  submit.disabled = false;
   const fields = form.elements;
   const name = singleLine(fields.name.value);
   const phone = fields.phone.value.trim();
   if (!/\p{L}.*\p{L}/u.test(name)) fields.name.setCustomValidity('Введите имя, минимум две буквы.');
   if (!/^[+\d\s()\-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g,''))) fields.phone.setCustomValidity('Введите номер из 10–15 цифр.');
-  if (!cart.size && !orderEstimate && !singleLine(fields.comment.value) && !singleLine(fields.message.value)) {
+  if (!cart.size && !orderEstimate && !singleLine(fields.comment.value) && !singleLine(fields.message.value) && !refs.length) {
     fields.comment.setCustomValidity('Опишите, какой десерт вам нужен, или выберите его в каталоге.');
   }
   if (!form.reportValidity()) return;
@@ -439,16 +530,22 @@ form.onsubmit = async event => {
   if (!orderEstimate && fields.guests.value) details.push('Гостей ' + fields.guests.value);
   if (!fields.message.disabled && singleLine(fields.message.value)) details.push('Надпись «' + singleLine(fields.message.value) + '»');
   const payload = {site:location.hostname,name,phone,details:details.join(', '),comment:singleLine(fields.comment.value),website:fields.website.value};
+  if (refs.length) payload.photos = refs.map(url => url.split(',')[1]);
+  const refCount = refs.length;
   setSending(true);
-  statusText.textContent = 'Отправляем заявку…';
-  let success = false;
+  statusText.textContent = refCount ? 'Отправляем заявку и фото…' : 'Отправляем заявку…';
+  let success = false, lostRefs = false;
   try {
-    const response = await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
-    if (!response.ok || !(await response.json()).ok) throw Error('delivery');
+    const response = await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(refCount ? 90000 : 30000)});
+    const result = response.ok && await response.json();
+    if (!result?.ok) throw Error('delivery');
+    lostRefs = refCount > 0 && result.photos !== refCount;
     cart.clear();
     orderEstimate = null;
     updateCalc();
     form.reset();
+    refs = [];
+    renderRefs();
     success = true;
     if (window.goal) goal('lead');
   } catch {
@@ -458,7 +555,7 @@ form.onsubmit = async event => {
     renderOrder();
     if (success) {
       order.classList.add('received');
-      statusText.textContent = 'Спасибо, заявка принята!';
+      statusText.textContent = lostRefs ? 'Спасибо, заявка принята! Фото загрузились не все, пришлите их Анне в сообщения группы.' : 'Спасибо, заявка принята!';
     }
     statusText.scrollIntoView({block:'nearest'});
   }

@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#ffe5e8">
   <title>Торты и десерты на заказ в Иркутске · Анна Иванова</title>
   <link rel="stylesheet" href="fonts.css?v=2">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <link rel="stylesheet" href="master.css?v=1">
   <link rel="preload" href="img/1220-1.webp" as="image">
   <script>
@@ -178,6 +178,12 @@
       <div class="row"><label>Дата праздника<input name="date" type="date"></label><label>Гостей<input name="guests" type="number" min="1" max="999" placeholder="Например, 8"></label></div>
       <label>Надпись на торте<input name="message" maxlength="75" placeholder="С днём рождения, Даша!"></label>
       <label>Пожелания<textarea name="comment" rows="2" maxlength="400" placeholder="Оформление, вкус, вес"></textarea></label>
+      <div class="refs">
+        <button type="button" class="refAdd" aria-describedby="refHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20v11.5H4zM12 10v6M9 13h6"/></svg><span>Добавить референс</span></button>
+        <input type="file" id="refFile" accept="image/*" multiple hidden>
+        <p id="refHint" role="status">Фото декора, который вам нравится, до 3 штук</p>
+        <div id="refList"></div>
+      </div>
       <div class="row"><label>Ваше имя *<input name="name" autocomplete="given-name" maxlength="70" required></label><label>Телефон *<input type="tel" name="phone" autocomplete="tel" maxlength="24" required placeholder="+7"></label></div>
       <input hidden name="website" tabindex="-1" autocomplete="off">
       <p class="demo">Нажимая кнопку, вы соглашаетесь с <a href="privacy.html">политикой обработки персональных данных</a>.</p>
@@ -186,7 +192,7 @@
     <div id="status" role="status"></div>
   </dialog>
   <script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
   <script src="master.js?v=3"></script>
 </body>
 </html>
