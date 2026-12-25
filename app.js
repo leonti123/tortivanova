@@ -241,7 +241,7 @@ function cakeFormat(kg) {
 function estimateCake() {
   const a = Number(adults.value), k = Number(kids.value);
   const sweets = $('#sweets').checked, wedding = $('#wedding').checked, summer = $('#summer').checked;
-  const adultPortion = sweets ? 150 : 180, childPortion = sweets ? 90 : 115;
+  const adultPortion = sweets ? 150 : 200, childPortion = sweets ? 90 : 130;
   const grams = Math.round((a * adultPortion + k * childPortion) * (wedding ? 1.15 : 1) * (summer ? 0.9 : 1));
   const kg = Math.ceil(grams / 500) / 2;
   const weight = kg.toLocaleString('ru-RU') + ' кг';
